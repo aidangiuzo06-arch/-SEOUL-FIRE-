@@ -37,10 +37,23 @@
           <a href="#/home" class="nav-link is-active" data-route="home">總覽</a>
           <a href="#/craft" class="nav-link" data-route="craft">火候哲學</a>
           <a href="#/menu" class="nav-link" data-route="menu">直火菜單</a>
+          <a href="#/experiences" class="nav-link" data-route="experiences">體驗活動</a>
           <a href="#/space" class="nav-link" data-route="space">空間席位</a>
         </nav>
 
         <div class="header-actions">
+          <button
+            type="button"
+            class="header-tray-btn"
+            id="header-tray-btn"
+            aria-label="開啟預選點餐清單"
+          >
+            <svg class="tray-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M6 7h12l-1 13H7L6 7Z" />
+              <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+            </svg>
+            <span class="header-tray-count tabular-nums" id="header-tray-count">0</span>
+          </button>
           <a href="#/reserve" class="btn btn-primary header-cta" data-route="reserve">預約席位</a>
           <button
             type="button"
@@ -62,17 +75,54 @@
           <a href="#/home" class="mobile-nav-link" data-route="home">總覽</a>
           <a href="#/craft" class="mobile-nav-link" data-route="craft">火候哲學</a>
           <a href="#/menu" class="mobile-nav-link" data-route="menu">直火菜單</a>
+          <a href="#/experiences" class="mobile-nav-link" data-route="experiences">體驗活動</a>
           <a href="#/space" class="mobile-nav-link" data-route="space">空間席位</a>
           <a href="#/reserve" class="btn btn-primary mobile-nav-cta" data-route="reserve">預約席位</a>
         </div>
       </div>
     </header>
 
+    <!-- 低調奢華即時動態跑馬燈（非固定吸頂，不佔用行動端捲動視窗） -->
+    <div class="live-ticker-bar" aria-label="餐廳即時席次與主廚推薦動態">
+      <div class="ticker-viewport">
+        <div class="ticker-track">
+          <div class="ticker-group">
+            <span class="ticker-item">目前晚間黃金時段（18:30 – 20:30）席次熱烈預約中</span>
+            <span class="ticker-sep" aria-hidden="true">•</span>
+            <span class="ticker-item">今日主廚推薦：日本 A5 宮崎和牛肋眼（限量供應）</span>
+            <span class="ticker-sep" aria-hidden="true">•</span>
+            <span class="ticker-item">28 日濕式熟成 1++ 韓牛本日油花狀態極佳</span>
+            <span class="ticker-sep" aria-hidden="true">•</span>
+            <span class="ticker-item">觀火吧檯區晚場尚餘少量座位 · 建議提前預訂</span>
+            <span class="ticker-sep" aria-hidden="true">•</span>
+          </div>
+          <div class="ticker-group" aria-hidden="true">
+            <span class="ticker-item">目前晚間黃金時段（18:30 – 20:30）席次熱烈預約中</span>
+            <span class="ticker-sep">•</span>
+            <span class="ticker-item">今日主廚推薦：日本 A5 宮崎和牛肋眼（限量供應）</span>
+            <span class="ticker-sep">•</span>
+            <span class="ticker-item">28 日濕式熟成 1++ 韓牛本日油花狀態極佳</span>
+            <span class="ticker-sep">•</span>
+            <span class="ticker-item">觀火吧檯區晚場尚餘少量座位 · 建議提前預訂</span>
+            <span class="ticker-sep">•</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <main id="main-content" class="spa-main" tabindex="-1">
       <!-- 視圖一：主視覺與火候工藝（在 #/home 與 #/craft 呈現） -->
       <section class="spa-section hero-section" data-views="home">
+        <!-- 炭火餘燼粒子畫布與微光煙霧呼吸背景層 -->
+        <div class="hero-ambient-layer" aria-hidden="true">
+          <div class="ember-glow-orb ember-glow-left"></div>
+          <div class="ember-glow-orb ember-glow-right"></div>
+          <div class="smoke-veil"></div>
+          <canvas class="embers-canvas" id="embers-canvas"></canvas>
+        </div>
+
         <div class="container hero-grid">
-          <div class="hero-copy">
+          <div class="hero-copy" data-reveal>
             <p class="eyebrow-text">首爾橡木白炭 · 專人桌邊直火代烤</p>
             <h1 class="hero-title">
               炭焰吻上肉脂的瞬間，喚醒正統首爾 <span class="accent-hangul" lang="ko">불맛</span>
@@ -86,9 +136,10 @@
             </div>
           </div>
 
-          <div class="hero-media">
-            <div class="image-frame ratio-16-9" data-fallback-title="SEOUL FIRE 불맛 炭火燒肉現場">
+          <div class="hero-media" data-reveal>
+            <div class="image-frame ratio-16-9 hero-parallax-frame" data-fallback-title="SEOUL FIRE 불맛 炭火燒肉現場">
               <img
+                id="hero-parallax-img"
                 src="./images/hero/seoul-fire-grill.jpg"
                 alt="首爾炭火燒肉桌邊現場，厚切韓牛與五花肉在白炭烤網上滋滋作響，銅質排煙罩下升起金色煙霧"
                 referrerpolicy="no-referrer"
@@ -130,10 +181,11 @@
         </div>
       </section>
 
-      <!-- 視圖二：火候哲學（在 #/home 與 #/craft 呈現） -->
+      <!-- 視圖二：火候哲學與熟度模擬器（在 #/home 與 #/craft 呈現） -->
       <section class="spa-section craft-section" id="craft-section" data-views="home craft">
+        <div class="craft-ambient-glow" aria-hidden="true"></div>
         <div class="container">
-          <div class="section-header-row">
+          <div class="section-header-row" data-reveal>
             <div>
               <p class="eyebrow-text">01. 火候工藝</p>
               <h2 class="section-title">三段溫控與炭煙美學</h2>
@@ -143,7 +195,7 @@
             </p>
           </div>
 
-          <div class="craft-console">
+          <div class="craft-console" data-reveal>
             <div class="craft-stages" role="tablist" aria-label="火候三階段工藝">
               <button
                 type="button"
@@ -224,13 +276,88 @@
               </dl>
             </div>
           </div>
+
+          <!-- 互動式炭火熟度與炙烤模擬器 -->
+          <div class="doneness-simulator" data-reveal>
+            <div class="doneness-header">
+              <div>
+                <p class="eyebrow-text">炭火熟度與炙烤模擬器</p>
+                <h3 class="doneness-title">即時預覽 1++ 韓牛肋眼炭烤節奏與肉汁變化</h3>
+              </div>
+
+              <div class="doneness-controls" role="tablist" aria-label="選擇牛排炭火熟度">
+                <button type="button" class="doneness-btn" role="tab" aria-selected="false" data-doneness="rare">3分熟</button>
+                <button type="button" class="doneness-btn is-active" role="tab" aria-selected="true" data-doneness="medium">5分熟</button>
+                <button type="button" class="doneness-btn" role="tab" aria-selected="false" data-doneness="medium-well">7分熟</button>
+                <button type="button" class="doneness-btn" role="tab" aria-selected="false" data-doneness="well">焦脆全熟</button>
+              </div>
+            </div>
+
+            <div class="doneness-stage">
+              <div class="steak-visual-box" id="steak-visual-box" data-level="medium">
+                <div class="steak-grill-surface">
+                  <div class="steak-ember-bed" aria-hidden="true"></div>
+                  <div class="steak-cut-cross" id="steak-cut-cross">
+                    <div class="steak-crust" id="steak-crust"></div>
+                    <div class="steak-interior" id="steak-interior"></div>
+                    <div class="steak-juice-sheen" id="steak-juice-sheen"></div>
+                    <div class="steak-sear-marks" aria-hidden="true"></div>
+                  </div>
+                </div>
+                <div class="steak-visual-caption">
+                  <span id="doneness-name-zh">五分熟（主廚首推）</span>
+                  <span aria-hidden="true">·</span>
+                  <span lang="ko" id="doneness-name-kr">미디엄</span>
+                </div>
+              </div>
+
+              <div class="doneness-telemetry">
+                <dl class="doneness-metrics">
+                  <div class="doneness-metric-item">
+                    <dt>建議總炙烤秒數</dt>
+                    <dd class="tabular-nums" id="doneness-seconds">110 秒</dd>
+                  </div>
+                  <div class="doneness-metric-item">
+                    <dt>肉心目標溫度</dt>
+                    <dd class="tabular-nums" id="doneness-core-temp">56°C</dd>
+                  </div>
+                  <div class="doneness-metric-item">
+                    <dt>肉汁飽滿度</dt>
+                    <dd class="tabular-nums" id="doneness-juiciness">92%</dd>
+                  </div>
+                  <div class="doneness-metric-item">
+                    <dt>梅納焦脆感</dt>
+                    <dd class="tabular-nums" id="doneness-char">78%</dd>
+                  </div>
+                </dl>
+
+                <div class="doneness-bars">
+                  <div class="doneness-bar-row">
+                    <span>肉汁光澤鎖水度</span>
+                    <div class="doneness-bar-track"><div class="doneness-bar-fill juice-fill" id="doneness-juice-bar" style="width: 92%"></div></div>
+                  </div>
+                  <div class="doneness-bar-row">
+                    <span>炭焰焦香外殼度</span>
+                    <div class="doneness-bar-track"><div class="doneness-bar-fill char-fill" id="doneness-char-bar" style="width: 78%"></div></div>
+                  </div>
+                </div>
+
+                <div class="doneness-advice">
+                  <span class="doneness-advice-label">侍肉師建議吃法</span>
+                  <p id="doneness-advice-text">
+                    中心呈玫瑰粉嫩並帶有微彈口感，油花剛巧融化於肌理。第一口單沾新安天日海鹽，第二口搭配炭烤整顆大蒜與微辣山葵泥最能襯托乳脂香氣。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       <!-- 視圖三：直火菜單與點餐清單（在 #/home 與 #/menu 呈現） -->
       <section class="spa-section menu-section" id="menu-section" data-views="home menu">
         <div class="container">
-          <div class="section-header-row">
+          <div class="section-header-row" data-reveal>
             <div>
               <p class="eyebrow-text">02. 直火菜單</p>
               <h2 class="section-title">主廚炭燒與首爾鍋物</h2>
@@ -244,12 +371,13 @@
           </div>
 
           <!-- 分類切換與即時搜尋列 -->
-          <div class="menu-toolbar">
+          <div class="menu-toolbar" data-reveal>
             <div class="filter-group" role="group" aria-label="料理分類篩選">
               <button type="button" class="filter-btn is-active" data-category="all">全部料理</button>
               <button type="button" class="filter-btn" data-category="grill">炭火燒肉</button>
               <button type="button" class="filter-btn" data-category="wok">直火熱炒</button>
               <button type="button" class="filter-btn" data-category="stew">鍋物與小菜</button>
+              <button type="button" class="filter-btn" data-category="drinks">煙燻特調與傳統馬格利酒</button>
             </div>
 
             <div class="menu-search-controls">
@@ -266,7 +394,7 @@
                 id="menu-search-input"
                 type="search"
                 class="search-input"
-                placeholder="搜尋韓牛、泡菜、豬肉..."
+                placeholder="搜尋韓牛、泡菜、馬格利..."
               />
             </div>
           </div>
@@ -283,12 +411,208 @@
         </div>
       </section>
 
+      <!-- 視圖三之二：品牌互動體驗與限定活動（在 #/home 與 #/experiences 呈現） -->
+      <section class="spa-section experiences-section" id="experiences-section" data-views="home experiences">
+        <div class="container">
+          <div class="section-header-row" data-reveal>
+            <div>
+              <p class="eyebrow-text">03. 品牌互動體驗與限定活動</p>
+              <h2 class="section-title">炭火禮遇、包肉藝術與夜宴時刻</h2>
+            </div>
+            <p class="section-aside">
+              從入席前的專屬驚喜抽獎、席間主廚認證的韓式包肉黃金比例，到每週限定的深夜微醺與侍肉課，打造完整五感炭火儀式。
+            </p>
+          </div>
+
+          <!-- 上半部：幸運炭火抽獎卡 + 韓式包肉（Ssam）黃金比例搭配器 -->
+          <div class="exp-interactive-grid">
+            <!-- 1. 幸運炭火抽獎卡 -->
+            <div class="exp-panel lucky-panel" data-reveal>
+              <div class="exp-panel-head">
+                <p class="eyebrow-text">專屬到店禮遇</p>
+                <h3 class="exp-panel-title">幸運炭火抽獎卡</h3>
+                <p class="exp-panel-desc">每次預約可抽取乙張炭火金箔卡，翻牌後即可一鍵將專屬優惠代碼帶入訂位備註欄。</p>
+              </div>
+
+              <div class="lucky-card-scene">
+                <div class="lucky-card" id="lucky-card">
+                  <!-- 正面：黑金炭火牌背 -->
+                  <div class="lucky-card-face lucky-card-front">
+                    <div class="lucky-card-frame">
+                      <span class="lucky-card-serial tabular-nums">SEOUL FIRE · PRIVILEGE</span>
+                      <svg class="lucky-crest-svg" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                        <circle cx="40" cy="40" r="30" />
+                        <circle cx="40" cy="40" r="22" stroke-dasharray="3 4" />
+                        <path d="M40 19c4 7-3 12 0 21 2 5 7 7 7 13a7 7 0 1 1-14 0c0-5 3-8 5-13" />
+                      </svg>
+                      <div class="lucky-front-copy">
+                        <strong class="lucky-front-heading">炭火金箔禮遇卡</strong>
+                        <span class="lucky-front-sub">點擊下方按鈕揭曉今日席間招待</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 背面：翻開後的獎項結果 -->
+                  <div class="lucky-card-face lucky-card-back">
+                    <div class="lucky-card-frame lucky-back-frame">
+                      <span class="lucky-prize-kicker" id="lucky-prize-kicker">今日專屬禮遇已解鎖</span>
+                      <h4 class="lucky-prize-title" id="lucky-prize-title">14 日熟成豬五花一份</h4>
+                      <p class="lucky-prize-desc" id="lucky-prize-desc">
+                        到店出示此訂位備註代碼，由侍肉師現場免費加烤 14 日熟成厚切豬五花乙份。
+                      </p>
+                      <div class="lucky-code-box">
+                        <span>禮遇代碼</span>
+                        <strong class="tabular-nums" id="lucky-prize-code">SF-PORK14</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lucky-actions">
+                <button type="button" class="btn btn-gold" id="draw-lucky-btn">抽取今日專屬禮遇</button>
+                <button type="button" class="btn btn-primary" id="apply-lucky-btn" hidden>帶入訂位備註欄</button>
+              </div>
+            </div>
+
+            <!-- 2. 互動式韓式包肉（Ssam）黃金比例搭配器 -->
+            <div class="exp-panel ssam-panel" data-reveal>
+              <div class="exp-panel-head">
+                <p class="eyebrow-text">主廚比例實測</p>
+                <h3 class="exp-panel-title">韓式包肉（<span lang="ko">쌈</span>）黃金比例搭配器</h3>
+                <p class="exp-panel-desc">自由組合基底菜葉、炭燒主肉與靈魂佐料，即時查看主廚契合評分與風味平衡解析。</p>
+              </div>
+
+              <div class="ssam-builder">
+                <div class="ssam-step">
+                  <span class="ssam-step-label">01. 基底菜葉</span>
+                  <div class="ssam-btn-group" role="group" aria-label="選擇基底菜葉">
+                    <button type="button" class="ssam-choice-btn is-active" data-ssam-group="leaf" data-value="perilla">芝麻葉</button>
+                    <button type="button" class="ssam-choice-btn" data-ssam-group="leaf" data-value="lettuce">水耕生菜</button>
+                  </div>
+                </div>
+
+                <div class="ssam-step">
+                  <span class="ssam-step-label">02. 主役肉品</span>
+                  <div class="ssam-btn-group" role="group" aria-label="選擇主役肉品">
+                    <button type="button" class="ssam-choice-btn is-active" data-ssam-group="meat" data-value="wagyu">A5 和牛</button>
+                    <button type="button" class="ssam-choice-btn" data-ssam-group="meat" data-value="pork">厚切豬五花</button>
+                  </div>
+                </div>
+
+                <div class="ssam-step">
+                  <span class="ssam-step-label">03. 靈魂佐料</span>
+                  <div class="ssam-btn-group" role="group" aria-label="選擇靈魂佐料">
+                    <button type="button" class="ssam-choice-btn is-active" data-ssam-group="topping" data-value="garlic">炭烤蒜片</button>
+                    <button type="button" class="ssam-choice-btn" data-ssam-group="topping" data-value="kimchi">陳年泡菜</button>
+                    <button type="button" class="ssam-choice-btn" data-ssam-group="topping" data-value="walnut">核桃包肉醬</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ssam-result-card" id="ssam-result-card" aria-live="polite">
+                <div class="ssam-result-top">
+                  <div>
+                    <span class="ssam-combo-tag" id="ssam-combo-tag">脂香平衡 · 辛香解膩</span>
+                    <h4 class="ssam-combo-title" id="ssam-combo-title">芝麻葉 × A5 和牛 × 炭烤蒜片</h4>
+                  </div>
+                  <div class="ssam-score-box">
+                    <span class="ssam-score-label">主廚評分</span>
+                    <strong class="ssam-score-value tabular-nums" id="ssam-score">9.8 / 10</strong>
+                  </div>
+                </div>
+                <p class="ssam-result-desc" id="ssam-result-desc">
+                  芝麻葉獨特的清冽草本辛香切開 A5 和牛豐腴油花，炭烤蒜片釋放焦糖化甜味，形成層次分明卻毫不厚重的首爾經典一捲。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 下半部：本季限定活動與主題之夜 -->
+          <div class="events-block" data-reveal>
+            <div class="events-header">
+              <p class="eyebrow-text">本季限定活動與主題之夜</p>
+              <h3 class="events-heading">季節企劃 · 專屬席次預約</h3>
+            </div>
+
+            <div class="events-grid">
+              <article class="event-card">
+                <div class="event-meta">
+                  <span>週五、週六深夜</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="tabular-nums">21:00 後入座</span>
+                </div>
+                <h4 class="event-title">週五、週六深夜微醺夜</h4>
+                <p class="event-desc">
+                  21:00 後入座享「煙燻特調與傳統馬格利酒」全品項第二杯半價，在白炭餘燼與低照度爵士聲景中細酌炭燒餘韻。
+                </p>
+                <div class="event-footer">
+                  <span class="event-perk">禮遇：特調飲品第二杯 50% OFF</span>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    data-event-reserve="預約「週五、週六深夜微醺夜（21:00 後入座）」"
+                    data-event-time="21:30"
+                  >
+                    預約此時段
+                  </button>
+                </div>
+              </article>
+
+              <article class="event-card">
+                <div class="event-meta">
+                  <span>當月壽星專屬</span>
+                  <span aria-hidden="true">·</span>
+                  <span>提前訂位適用</span>
+                </div>
+                <h4 class="event-title">當月壽星尊榮禮遇</h4>
+                <p class="event-desc">
+                  凡當月壽星提前於線上訂位並備註慶生需求，入席即由主廚親獻「和牛壽星特製肉盤」乙份，佐金箔海鹽與現場慶祝侍肉服務。
+                </p>
+                <div class="event-footer">
+                  <span class="event-perk">禮遇：招待特製和牛壽星肉盤</span>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    data-event-reserve="預約「當月壽星尊榮禮遇（慶生招待和牛壽星肉盤）」"
+                  >
+                    帶入慶生訂位
+                  </button>
+                </div>
+              </article>
+
+              <article class="event-card">
+                <div class="event-meta">
+                  <span>每週日下午</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="tabular-nums">14:30 – 16:00 限額 8 席</span>
+                </div>
+                <h4 class="event-title">職人侍肉體驗課</h4>
+                <p class="event-desc">
+                  每週日下午限額開放，由資深侍肉師親自教學 680°C 白炭控溫、梅納反應判斷與韓牛筋膜分切技巧，課後享專屬雙人炭燒品鑑餐。
+                </p>
+                <div class="event-footer">
+                  <span class="event-perk">席次：每場限額 8 位報名</span>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    data-event-reserve="報名「週日下午職人侍肉體驗課（14:30 場次）」"
+                  >
+                    登記體驗課
+                  </button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- 視圖四：空間席位（在 #/home 與 #/space 呈現） -->
       <section class="spa-section space-section" id="space-section" data-views="home space">
         <div class="container">
-          <div class="section-header-row">
+          <div class="section-header-row" data-reveal>
             <div>
-              <p class="eyebrow-text">03. 空間美學</p>
+              <p class="eyebrow-text">04. 空間美學</p>
               <h2 class="section-title">炭木、玄武岩與銅質光影</h2>
             </div>
             <p class="section-aside">
@@ -297,7 +621,7 @@
           </div>
 
           <div class="space-split">
-            <div class="space-photo-col">
+            <div class="space-photo-col" data-reveal>
               <div class="image-frame ratio-16-9 space-image-frame" data-fallback-title="SEOUL FIRE 空間席位">
                 <img
                   src="./images/space/seoul-dining-room.jpg"
@@ -307,7 +631,7 @@
               </div>
             </div>
 
-            <div class="space-zones-col">
+            <div class="space-zones-col" data-reveal>
               <article class="zone-item">
                 <div class="zone-meta">
                   <span>吧檯炭火席</span>
@@ -357,11 +681,14 @@
       <!-- 視圖五：線上訂位（在 #/home 與 #/reserve 呈現） -->
       <section class="spa-section reserve-section" id="reserve-section" data-views="home reserve">
         <div class="container reserve-grid">
-          <div class="reserve-info">
-            <p class="eyebrow-text">04. 線上訂位</p>
+          <div class="reserve-info" data-reveal>
+            <p class="eyebrow-text">05. 線上訂位</p>
             <h2 class="section-title">預留今夜的炭火一席</h2>
             <p class="reserve-lead">
               每日僅備限量 28 日熟成韓牛部位與手作小菜。預約完成後系統將立即產生訂位編號並保存於您的裝置紀錄中，隨時可查詢或調整。
+            </p>
+            <p class="reserve-live-hint" id="reserve-live-hint">
+              晚間 18:30 黃金時段席次熱烈預約中 · 建議提前預選主廚推薦肉品
             </p>
 
             <dl class="store-hours-list">
@@ -393,7 +720,7 @@
             </div>
           </div>
 
-          <div class="reserve-form-card">
+          <div class="reserve-form-card" data-reveal>
             <form id="reservation-form" novalidate>
               <div class="form-row-2">
                 <div class="form-field">
@@ -478,6 +805,7 @@
           <a href="#/home" data-route="home">總覽</a>
           <a href="#/craft" data-route="craft">火候哲學</a>
           <a href="#/menu" data-route="menu">直火菜單</a>
+          <a href="#/experiences" data-route="experiences">體驗活動</a>
           <a href="#/space" data-route="space">空間席位</a>
           <a href="#/reserve" data-route="reserve">線上訂位</a>
         </nav>
@@ -504,7 +832,7 @@
         <div class="drawer-content" id="tray-items-container"></div>
         <div class="drawer-footer">
           <div class="drawer-total-row">
-            <span>預估餐點小計</span>
+            <span>預估餐點與酒水小計（<span id="drawer-total-items" class="tabular-nums">0</span> 份）</span>
             <strong class="tabular-nums" id="tray-subtotal">NT$ 0</strong>
           </div>
           <p class="drawer-note">此清單可於線上訂位時一併送出，現場依實際加點結帳。</p>
@@ -516,8 +844,14 @@
       </div>
     </aside>
 
-    <!-- 輕量提示條 -->
-    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <!-- 精緻浮動提示條（Toast Notification） -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+      <svg class="toast-flame-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M12 3c2.5 4-1.5 6.5 0 10.5 1 2.8 4.2 3.8 4.2 6.8a4.2 4.2 0 1 1-8.4 0c0-2.8 1.8-4.6 2.8-7" />
+      </svg>
+      <span class="toast-text" id="toast-text"></span>
+      <button type="button" class="toast-action" id="toast-action-btn" hidden>查看清單</button>
+    </div>
 
     <script defer src="./js/app.js"></script>
   </body>

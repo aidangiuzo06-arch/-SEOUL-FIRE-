@@ -8,6 +8,7 @@
 
   var STORAGE_TRAY_KEY = 'seoul_fire_tasting_tray_v1';
   var STORAGE_BOOKING_KEY = 'seoul_fire_saved_booking_v1';
+  var STORAGE_COUPON_KEY = 'seoul_fire_lucky_coupon_v1';
 
   /** @type {Record<string, {temp: string, gauge: number, smoke: string, heading: string, desc: string, specs: Array<{label: string, value: string}>}>} */
   var CRAFT_STAGES = {
@@ -47,6 +48,53 @@
         { label: '風味收尾', value: '微量山葵泥平衡豐厚油脂' }
       ]
     }
+  };
+
+  var DONENESS_PROFILES = {
+    rare: {
+      nameZh: '三分熟（極致鮮嫩）',
+      nameKr: '레어',
+      seconds: '80 秒',
+      coreTemp: '50°C',
+      juiciness: 98,
+      char: 54,
+      advice: '表層經高溫瞬間鎖汁，中心呈深寶石紅並保留豐沛生鮮肉汁。推薦第一口直接單吃原味，第二口佐微粒海鹽感受韓牛最純淨的甜度。'
+    },
+    medium: {
+      nameZh: '五分熟（主廚首推）',
+      nameKr: '미디엄',
+      seconds: '110 秒',
+      coreTemp: '56°C',
+      juiciness: 92,
+      char: 78,
+      advice: '中心呈玫瑰粉嫩並帶有微彈口感，油花剛巧融化於肌理。第一口單沾新安天日海鹽，第二口搭配炭烤整顆大蒜與微辣山葵泥最能襯托乳脂香氣。'
+    },
+    'medium-well': {
+      nameZh: '七分熟（濃厚焦香）',
+      nameKr: '미디엄 웰',
+      seconds: '145 秒',
+      coreTemp: '63°C',
+      juiciness: 74,
+      char: 90,
+      advice: '油脂完全逼出並與炭煙深度融合，咬感緊實富有嚼勁。最適合搭配鮮脆紫蘇葉、陳年泡菜或蘸取煮沸的濟州鹹鮮鯷魚醬平衡風味。'
+    },
+    well: {
+      nameZh: '焦脆全熟（傳統脆殼）',
+      nameKr: '웰던',
+      seconds: '180 秒',
+      coreTemp: '71°C',
+      juiciness: 52,
+      char: 98,
+      advice: '雙面形成明顯琥珀焦糖脆殼與濃郁炭火氣息，適合喜愛乾香口感的賓客。推薦佐以甜鹹特製烤肉沾醬與青陽辣椒蒜片一同包食。'
+    }
+  };
+
+  var SLOT_AVAILABILITY = {
+    '17:30': '早鳥時段 17:30 尚餘充裕席位 · 適合從容品飲佐餐酒',
+    '18:30': '晚間 18:30 黃金時段席次熱烈預約中 · 建議提前預選主廚推薦肉品',
+    '19:30': '晚間 19:30 主餐尖峰時段 · 觀火吧檯區僅餘最後 2 席',
+    '20:30': '晚間 20:30 舒適夜宴時段 · 適合多人聚會或私廚包廂',
+    '21:30': '深夜 21:30 炭火微醺時段 · 限量熟成肉品供應至 22:15'
   };
 
   var MENU_ITEMS = [
@@ -155,13 +203,144 @@
       detailDesc: '將手作艾草與白米年糕放上餘溫炭網輕烤 25 秒，外皮微焦膨起後滾上現炒黃豆粉與黑糖蜜；旁佐無酒精還原風味的高興柚子米酒奶凍，清爽解膩。',
       pairing: '熱韓國傳統肉桂生薑茶（수정과）',
       technique: '餐末 160°C 炭爐餘溫輕烘'
+    },
+    {
+      id: 'smoked-plum-highball',
+      category: 'drinks',
+      categoryLabel: '煙燻特調與傳統馬格利酒',
+      title: '炭燒梅子酒',
+      hangul: '숯불 매실 하이볼',
+      spice: 0,
+      spiceLabel: '原味炭香',
+      weight: '320ml · 10% Alc.',
+      price: 380,
+      image: null,
+      graphicCode: 'ELIXIR 07 · SMOKED PLUM',
+      graphicNote: '光陽五年甕釀青梅 · 400°C 白炭直燻松木香',
+      svgIcon: 'cocktail',
+      shortDesc: '嚴選五年甕釀青梅原酒，上桌前以炙紅白炭直接燻香杯壁與迷迭香，酸甜果韻襯托韓牛脂香。',
+      detailDesc: '以韓國全羅南道光陽青梅釀造的陳年梅實酒為基底，搭配手鑿透明方冰與細緻氣泡水，上桌時於賓客面前以 400°C 青岡櫟白炭瞬燻杯口，溫潤酸甜中帶著迷人木質煙韻。',
+      pairing: '1++ 熟成韓牛肋眼 / 備長炭厚切豬梅花',
+      technique: '桌邊白炭直燻醒香 · 手切大冰塊低稀釋'
+    },
+    {
+      id: 'raw-rice-makgeolli',
+      category: 'drinks',
+      categoryLabel: '煙燻特調與傳統馬格利酒',
+      title: '生米發酵馬格利',
+      hangul: '전통 생막걸리',
+      spice: 0,
+      spiceLabel: '原味炭香',
+      weight: '750ml 銅壺 · 6% Alc.',
+      price: 480,
+      image: null,
+      graphicCode: 'BREW 08 · RAW MAKGEOLLI',
+      graphicNote: '抱川有機生米低溫活酵 · 傳統黃銅壺冰鎮呈現',
+      svgIcon: 'kettle',
+      shortDesc: '未經高溫殺菌的天然活酵母生米酒，呈現細緻乳白微氣泡與米麴甘甜，以傳統黃銅壺盛裝。',
+      detailDesc: '遵循韓國傳統三段釀造古法，以抱川有機粳米與天然小麥麴低溫發酵 21 日。未經濾清與高溫殺菌，保留鮮活微氣泡與如絲綢般的溫潤米香，搭佐辛辣炭烤料理尤為合拍。',
+      pairing: '炭火直烤辣醬豬肉 / 陳年泡菜豚肉陶鍋',
+      technique: '4°C 低溫活酵保存 · 傳統黃銅壺與陶碗分飲'
     }
   ];
+
+  var LUCKY_PRIZES = [
+    {
+      code: 'SF-PORK14',
+      title: '免費招待 14 日熟成豬五花一份',
+      desc: '到店出示訂位備註代碼，由侍肉師現場免費加烤 14 日熟成厚切豬五花乙份。'
+    },
+    {
+      code: 'SF-RAW750',
+      title: '首爾生米瑪格利酒一壺',
+      desc: '到店立即招待抱川活酵母生米發酵馬格利 750ml 黃銅壺乙組，搭餐微醺首選。'
+    },
+    {
+      code: 'SF-A5UP',
+      title: 'A5 和牛肋眼份量升級券',
+      desc: '點購任一款和牛主餐即享主廚現場免費升級加量 30%，盡享炭燒豐沛油花。'
+    },
+    {
+      code: 'SF-PLUM2',
+      title: '炭燒梅子酒特調雙杯組',
+      desc: '入席即贈桌邊白炭直燻青梅高球特調兩杯，果酸與松木煙韻完美醒胃。'
+    }
+  ];
+
+  var SSAM_LABELS = {
+    leaf: { perilla: '芝麻葉', lettuce: '水耕生菜' },
+    meat: { wagyu: 'A5 和牛', pork: '厚切豬五花' },
+    topping: { garlic: '炭烤蒜片', kimchi: '陳年泡菜', walnut: '核桃包肉醬' }
+  };
+
+  var SSAM_COMBINATIONS = {
+    perilla_wagyu_garlic: {
+      score: '9.8 / 10',
+      tag: '脂香平衡 · 辛香解膩',
+      desc: '芝麻葉獨特的清冽草本辛香切開 A5 和牛豐腴油花，炭烤蒜片釋放焦糖化甜味，形成層次分明卻毫不厚重的首爾經典一捲。'
+    },
+    perilla_wagyu_kimchi: {
+      score: '9.6 / 10',
+      tag: '酸韻提鮮 · 濃郁開胃',
+      desc: '兩年窖藏陳年泡菜的醇厚乳酸酸香與和牛脂甜交織，芝麻葉包覆後在尾韻留下一抹俐落草木清香。'
+    },
+    perilla_wagyu_walnut: {
+      score: '9.5 / 10',
+      tag: '堅果醇厚 · 雙重溫潤',
+      desc: '烘焙核桃與大醬研磨的包肉醬放大了和牛焦化外殼的堅果香氣，適合喜愛厚實醬香與濃郁口感的饕客。'
+    },
+    perilla_pork_garlic: {
+      score: '9.7 / 10',
+      tag: '脆皮彈牙 · 經典韓式',
+      desc: '厚切豬五花烤至邊緣金黃微脆，搭佐炙烤鬆軟蒜片與芝麻葉辛芳，每一口都能感受油脂與葉香的立體碰撞。'
+    },
+    perilla_pork_kimchi: {
+      score: '9.9 / 10',
+      tag: '主廚最高推崇 · 完美黃金比',
+      desc: '首爾燒肉餐桌的不敗真理！芝麻葉的清新、豬五花的炭脆焦脂與微酸陳年泡菜在口中達到極致和諧，連續享用三捲也不覺膩口。'
+    },
+    perilla_pork_walnut: {
+      score: '9.6 / 10',
+      tag: '鹹香回甘 · 口感層次',
+      desc: '核桃碎粒為柔嫩豚五花增添酥脆嚼感，味噌醬底與芝麻葉的微辣芳香相輔相成，越嚼越有甘甜尾韻。'
+    },
+    lettuce_wagyu_garlic: {
+      score: '9.5 / 10',
+      tag: '爽脆多汁 · 純淨襯肉',
+      desc: '水耕生菜水分充沛且味甘無澀感，能完整保留 A5 和牛的純淨乳脂甜味，搭配烤蒜片呈現俐落明快的奢華口感。'
+    },
+    lettuce_wagyu_kimchi: {
+      score: '9.4 / 10',
+      tag: '清爽輕盈 · 酸甜脆口',
+      desc: '生菜清脆水分搭配陳年泡菜的爽酸微辣，大幅提升和牛油脂的輕盈感，是晚間聚餐最耐吃的清爽組合。'
+    },
+    lettuce_wagyu_walnut: {
+      score: '9.7 / 10',
+      tag: '高雅平衡 · 脆潤交融',
+      desc: '柔和不搶味的生菜完美托起核桃包肉醬與和牛的雙重濃郁，入口既有堅果脆度又有炭火肉汁爆發感。'
+    },
+    lettuce_pork_garlic: {
+      score: '9.4 / 10',
+      tag: '清甜爽口 · 入門首選',
+      desc: '甜脆生菜包入微焦厚切五花與烤蒜片，單純直接地展現白炭直火「불맛」最純粹的炭煙與肉甜。'
+    },
+    lettuce_pork_kimchi: {
+      score: '9.6 / 10',
+      tag: '雙重脆感 · 暢快開胃',
+      desc: '水耕生菜與老泡菜形成雙重脆口節奏，中和五花肉豐富油脂，是搭配生米發酵馬格利的絕佳下酒組合。'
+    },
+    lettuce_pork_walnut: {
+      score: '9.8 / 10',
+      tag: '醬香包覆 · 濃淡相宜',
+      desc: '核桃包肉醬賦予溫潤大醬鹹香，搭配清甜生菜與厚切炭烤五花，兼具韓國傳統家常溫度與細緻料理層次。'
+    }
+  };
 
   var ROUTE_META = {
     home: { title: 'SEOUL FIRE 불맛｜首爾直火炭燒料理' },
     craft: { title: '火候哲學｜SEOUL FIRE 불맛' },
     menu: { title: '直火菜單｜SEOUL FIRE 불맛' },
+    experiences: { title: '體驗活動｜SEOUL FIRE 불맛' },
     space: { title: '空間席位｜SEOUL FIRE 불맛' },
     reserve: { title: '線上訂位｜SEOUL FIRE 불맛' }
   };
@@ -173,6 +352,8 @@
     query: '',
     tray: loadJson(STORAGE_TRAY_KEY, []),
     savedBooking: loadJson(STORAGE_BOOKING_KEY, null),
+    luckyCoupon: loadJson(STORAGE_COUPON_KEY, null),
+    ssam: { leaf: 'perilla', meat: 'wagyu', topping: 'garlic' },
     guests: 2,
     selectedTime: '18:30'
   };
@@ -212,19 +393,24 @@
       .replace(/'/g, '&#39;');
   }
 
-  function showToast(message) {
+  function showToast(message, showTrayAction) {
     var toast = document.getElementById('toast');
-    if (!toast) {
+    var toastText = document.getElementById('toast-text');
+    var toastAction = document.getElementById('toast-action-btn');
+    if (!toast || !toastText) {
       return;
     }
-    toast.textContent = message;
+    toastText.textContent = message;
+    if (toastAction) {
+      toastAction.hidden = !showTrayAction;
+    }
     toast.hidden = false;
     if (toastTimer) {
       window.clearTimeout(toastTimer);
     }
     toastTimer = window.setTimeout(function () {
       toast.hidden = true;
-    }, 2600);
+    }, 3200);
   }
 
   /* ========================================================================
@@ -262,6 +448,13 @@
     });
 
     closeMobileMenu();
+    refreshRevealVisibility();
+
+    if (state.route === 'home') {
+      window.requestAnimationFrame(function () {
+        window.dispatchEvent(new Event('resize'));
+      });
+    }
 
     if (shouldScrollTop) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -408,6 +601,62 @@
   }
 
   /* ========================================================================
+     Interactive Doneness & Sear Simulator
+     ======================================================================== */
+
+  function renderDoneness(level) {
+    var profile = DONENESS_PROFILES[level];
+    if (!profile) {
+      return;
+    }
+
+    var buttons = document.querySelectorAll('.doneness-btn');
+    buttons.forEach(function (btn) {
+      var active = btn.getAttribute('data-doneness') === level;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+
+    var visualBox = document.getElementById('steak-visual-box');
+    if (visualBox) {
+      visualBox.setAttribute('data-level', level);
+    }
+
+    var nameZh = document.getElementById('doneness-name-zh');
+    var nameKr = document.getElementById('doneness-name-kr');
+    var secondsEl = document.getElementById('doneness-seconds');
+    var tempEl = document.getElementById('doneness-core-temp');
+    var juiceEl = document.getElementById('doneness-juiciness');
+    var charEl = document.getElementById('doneness-char');
+    var juiceBar = document.getElementById('doneness-juice-bar');
+    var charBar = document.getElementById('doneness-char-bar');
+    var adviceEl = document.getElementById('doneness-advice-text');
+
+    if (nameZh) nameZh.textContent = profile.nameZh;
+    if (nameKr) nameKr.textContent = profile.nameKr;
+    if (secondsEl) secondsEl.textContent = profile.seconds;
+    if (tempEl) tempEl.textContent = profile.coreTemp;
+    if (juiceEl) juiceEl.textContent = profile.juiciness + '%';
+    if (charEl) charEl.textContent = profile.char + '%';
+    if (juiceBar) juiceBar.style.width = profile.juiciness + '%';
+    if (charBar) charBar.style.width = profile.char + '%';
+    if (adviceEl) adviceEl.textContent = profile.advice;
+  }
+
+  function setupDonenessSimulator() {
+    var buttons = document.querySelectorAll('.doneness-btn');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var level = btn.getAttribute('data-doneness');
+        if (level) {
+          renderDoneness(level);
+        }
+      });
+    });
+    renderDoneness('medium');
+  }
+
+  /* ========================================================================
      Menu Rendering, Filtering & Dish Detail Modal
      ======================================================================== */
 
@@ -418,6 +667,26 @@
         '<path d="M12 36c0-11 9-20 22-20 11 0 18 6 18 15 0 10-8 17-20 17-12 0-20-5-20-12Z"/>' +
         '<path d="M22 28c6-3 14-3 20 1M18 37c9 3 19 2 27-3"/>' +
         '<circle cx="40" cy="24" r="2.2" fill="currentColor"/>' +
+        '</svg>'
+      );
+    }
+    if (svgType === 'cocktail') {
+      return (
+        '<svg class="dish-graphic-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' +
+        '<path d="M18 22h28l-3 28a3 3 0 0 1-3 3H24a3 3 0 0 1-3-3l-3-28Z"/>' +
+        '<path d="M20 35h24"/>' +
+        '<circle cx="34" cy="43" r="4"/>' +
+        '<path d="M28 16c0-3 3-4 2-7M36 17c0-3 3-4 2-8"/>' +
+        '</svg>'
+      );
+    }
+    if (svgType === 'kettle') {
+      return (
+        '<svg class="dish-graphic-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' +
+        '<path d="M18 28h20v17a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V28Z"/>' +
+        '<path d="M21 28v-4h14v4M25 24c0-5 6-5 6 0"/>' +
+        '<path d="M38 32h7a4 4 0 0 1 0 8h-7M18 34l-7-4"/>' +
+        '<path d="M43 49h12c0 4-2.5 6-6 6s-6-2-6-6Z"/>' +
         '</svg>'
       );
     }
@@ -460,19 +729,21 @@
 
     emptyEl.hidden = true;
     grid.innerHTML = list
-      .map(function (item) {
+      .map(function (item, idx) {
         var mediaHtml = item.image
           ? '<div class="image-frame ratio-4-3" data-fallback-title="' + escapeHtml(item.title) + '">' +
             '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.alt) + '" referrerpolicy="no-referrer" loading="lazy" />' +
             '</div>'
-          : '<div class="dish-graphic-panel">' +
+          : '<div class="dish-graphic-panel" data-theme="' + escapeHtml(item.category) + '">' +
             '<span class="dish-graphic-code">' + escapeHtml(item.graphicCode) + '</span>' +
             renderGraphicSvg(item.svgIcon) +
             '<span class="dish-graphic-note">' + escapeHtml(item.graphicNote) + '</span>' +
             '</div>';
 
+        var delayMs = Math.min(idx * 60, 240);
+
         return (
-          '<article class="dish-card">' +
+          '<article class="dish-card" data-reveal style="transition-delay: ' + delayMs + 'ms;">' +
           mediaHtml +
           '<div class="dish-card-body">' +
           '<div class="dish-meta-line">' +
@@ -501,6 +772,7 @@
       .join('');
 
     bindImageFallbacks(grid);
+    refreshRevealVisibility();
   }
 
   function openDishModal(dishId) {
@@ -547,7 +819,7 @@
     var modalAddBtn = document.getElementById('modal-add-btn');
     if (modalAddBtn) {
       modalAddBtn.addEventListener('click', function () {
-        addToTray(item.id);
+        addToTray(item.id, modalAddBtn);
         closeDishModal();
       });
     }
@@ -622,7 +894,7 @@
         if (action === 'detail') {
           openDishModal(id);
         } else if (action === 'add') {
-          addToTray(id);
+          addToTray(id, actionBtn);
         }
       });
     }
@@ -645,7 +917,55 @@
      Tasting Tray (Pre-Order Drawer & Persistent State)
      ======================================================================== */
 
-  function addToTray(dishId) {
+  function animateEmberToHeaderTray(sourceEl) {
+    var headerTrayBtn = document.getElementById('header-tray-btn');
+    if (!headerTrayBtn) {
+      return;
+    }
+
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !sourceEl) {
+      triggerHeaderTrayBounce(headerTrayBtn);
+      return;
+    }
+
+    var startRect = sourceEl.getBoundingClientRect();
+    var endRect = headerTrayBtn.getBoundingClientRect();
+
+    if (endRect.width === 0 || endRect.height === 0) {
+      triggerHeaderTrayBounce(headerTrayBtn);
+      return;
+    }
+
+    var chip = document.createElement('span');
+    chip.className = 'flying-ember-chip';
+    chip.style.left = startRect.left + startRect.width / 2 - 7 + 'px';
+    chip.style.top = startRect.top + startRect.height / 2 - 7 + 'px';
+    document.body.appendChild(chip);
+
+    var dx = endRect.left + endRect.width / 2 - (startRect.left + startRect.width / 2);
+    var dy = endRect.top + endRect.height / 2 - (startRect.top + startRect.height / 2);
+
+    window.requestAnimationFrame(function () {
+      chip.style.transform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale(0.45)';
+      chip.style.opacity = '0.25';
+    });
+
+    window.setTimeout(function () {
+      if (chip.parentNode) {
+        chip.parentNode.removeChild(chip);
+      }
+      triggerHeaderTrayBounce(headerTrayBtn);
+    }, 470);
+  }
+
+  function triggerHeaderTrayBounce(headerTrayBtn) {
+    headerTrayBtn.classList.remove('is-bouncing');
+    void headerTrayBtn.offsetWidth;
+    headerTrayBtn.classList.add('is-bouncing');
+  }
+
+  function addToTray(dishId, sourceEl) {
     var item = MENU_ITEMS.find(function (d) {
       return d.id === dishId;
     });
@@ -669,7 +989,8 @@
 
     saveJson(STORAGE_TRAY_KEY, state.tray);
     renderTray();
-    showToast('已加入預選清單：' + item.title);
+    animateEmberToHeaderTray(sourceEl);
+    showToast('已加入預選清單：' + item.title, true);
   }
 
   function updateTrayQty(dishId, delta) {
@@ -702,11 +1023,15 @@
     }, 0);
 
     var countEl = document.getElementById('tray-count');
+    var headerCountEl = document.getElementById('header-tray-count');
+    var drawerItemsEl = document.getElementById('drawer-total-items');
     var formCountEl = document.getElementById('form-tray-count');
     var subtotalEl = document.getElementById('tray-subtotal');
     var containerEl = document.getElementById('tray-items-container');
 
     if (countEl) countEl.textContent = String(totalCount);
+    if (headerCountEl) headerCountEl.textContent = String(totalCount);
+    if (drawerItemsEl) drawerItemsEl.textContent = String(totalCount);
     if (formCountEl) formCountEl.textContent = String(totalCount);
     if (subtotalEl) subtotalEl.textContent = formatCurrency(totalAmount);
 
@@ -717,7 +1042,7 @@
     if (state.tray.length === 0) {
       containerEl.innerHTML =
         '<p style="color: var(--text-muted); text-align: center; padding: 48px 12px;">' +
-        '目前尚未加入任何直火料理。<br>可於菜單點擊「加入清單」為訂位預留食材。' +
+        '目前尚未加入任何直火料理或酒水。<br>可於菜單點擊「加入清單」為訂位預留品項。' +
         '</p>';
       return;
     }
@@ -728,7 +1053,7 @@
           '<div class="tray-item">' +
           '<div>' +
           '<p class="tray-item-name">' + escapeHtml(entry.title) + '</p>' +
-          '<span class="tray-item-price tabular-nums">' + formatCurrency(entry.price * entry.qty) + '</span>' +
+          '<span class="tray-item-price tabular-nums">' + formatCurrency(entry.price) + ' × ' + entry.qty + ' ＝ ' + formatCurrency(entry.price * entry.qty) + '</span>' +
           '</div>' +
           '<div class="tray-qty-controls">' +
           '<button type="button" class="qty-btn" data-tray-delta="-1" data-id="' + escapeHtml(entry.id) + '" aria-label="減少數量">−</button>' +
@@ -757,19 +1082,29 @@
 
   function setupTrayDrawer() {
     var openBtn = document.getElementById('open-tray-btn');
+    var headerOpenBtn = document.getElementById('header-tray-btn');
+    var toastActionBtn = document.getElementById('toast-action-btn');
     var closeBtn = document.getElementById('tray-close-btn');
     var clearBtn = document.getElementById('clear-tray-btn');
     var drawer = document.getElementById('tray-drawer');
     var containerEl = document.getElementById('tray-items-container');
 
     if (openBtn) openBtn.addEventListener('click', openTrayDrawer);
+    if (headerOpenBtn) headerOpenBtn.addEventListener('click', openTrayDrawer);
+    if (toastActionBtn) {
+      toastActionBtn.addEventListener('click', function () {
+        var toast = document.getElementById('toast');
+        if (toast) toast.hidden = true;
+        openTrayDrawer();
+      });
+    }
     if (closeBtn) closeBtn.addEventListener('click', closeTrayDrawer);
     if (clearBtn) {
       clearBtn.addEventListener('click', function () {
         state.tray = [];
         saveJson(STORAGE_TRAY_KEY, state.tray);
         renderTray();
-        showToast('已清空預選點餐清單');
+        showToast('已清空預選點餐清單', false);
       });
     }
     if (drawer) {
@@ -918,6 +1253,10 @@
         slotGrid.querySelectorAll('.slot-btn').forEach(function (b) {
           b.classList.toggle('is-selected', b === btn);
         });
+        var hintEl = document.getElementById('reserve-live-hint');
+        if (hintEl && SLOT_AVAILABILITY[timeVal]) {
+          hintEl.textContent = SLOT_AVAILABILITY[timeVal];
+        }
       });
     }
 
@@ -926,7 +1265,7 @@
         state.savedBooking = null;
         saveJson(STORAGE_BOOKING_KEY, null);
         renderSavedBooking();
-        showToast('已清除裝置上的訂位紀錄');
+        showToast('已清除裝置上的訂位紀錄', false);
       });
     }
 
@@ -1015,9 +1354,335 @@
           feedback.textContent = '訂位已確認！編號 ' + randomCode + '，期待您蒞臨 SEOUL FIRE 불맛。';
           feedback.classList.add('is-success');
         }
-        showToast('訂位成功：' + randomCode);
+        showToast('訂位成功：' + randomCode, false);
       });
     }
+  }
+
+  /* ========================================================================
+     Floating Charcoal Embers Canvas Engine
+     ======================================================================== */
+
+  function setupEmbersCanvas() {
+    var canvas = document.getElementById('embers-canvas');
+    if (!canvas) {
+      return;
+    }
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      return;
+    }
+
+    var ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return;
+    }
+
+    var particles = [];
+    var width = 0;
+    var height = 0;
+    var PARTICLE_COUNT = 34;
+
+    function createParticle(startAtBottom) {
+      var isGold = Math.random() > 0.45;
+      return {
+        x: Math.random() * width,
+        y: startAtBottom ? height + Math.random() * 40 : Math.random() * height,
+        radius: 1.1 + Math.random() * 2.2,
+        speedY: 0.35 + Math.random() * 0.75,
+        swayAmp: 0.25 + Math.random() * 0.55,
+        swayFreq: 0.01 + Math.random() * 0.02,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.25 + Math.random() * 0.55,
+        color: isGold ? '234, 178, 98' : '226, 82, 48'
+      };
+    }
+
+    function resizeCanvas() {
+      var parent = canvas.parentElement;
+      if (!parent) {
+        return;
+      }
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = parent.clientWidth || window.innerWidth;
+      height = parent.clientHeight || 520;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (particles.length === 0) {
+        for (var i = 0; i < PARTICLE_COUNT; i++) {
+          particles.push(createParticle(false));
+        }
+      }
+    }
+
+    function tickEmbers() {
+      if (state.route === 'home') {
+        ctx.clearRect(0, 0, width, height);
+        for (var i = 0; i < particles.length; i++) {
+          var p = particles[i];
+          p.y -= p.speedY;
+          p.phase += p.swayFreq;
+          p.x += Math.sin(p.phase) * p.swayAmp;
+
+          var fadeZone = Math.min(1, p.y / (height * 0.25));
+          var currentAlpha = p.alpha * fadeZone;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(' + p.color + ', ' + currentAlpha.toFixed(3) + ')';
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = 'rgba(' + p.color + ', 0.75)';
+          ctx.fill();
+
+          if (p.y < -12 || p.x < -20 || p.x > width + 20) {
+            particles[i] = createParticle(true);
+          }
+        }
+      }
+      window.requestAnimationFrame(tickEmbers);
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    window.requestAnimationFrame(tickEmbers);
+  }
+
+  /* ========================================================================
+     Scroll Reveal Observer & Subtle Hero Parallax
+     ======================================================================== */
+
+  var revealObserver = null;
+
+  function refreshRevealVisibility() {
+    var targets = document.querySelectorAll('[data-reveal]');
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced || !('IntersectionObserver' in window)) {
+      targets.forEach(function (el) {
+        el.classList.add('is-revealed');
+      });
+      return;
+    }
+
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-revealed');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+      );
+    }
+
+    targets.forEach(function (el) {
+      var section = el.closest('.spa-section');
+      if (section && section.hidden) {
+        return;
+      }
+      var rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.95) {
+        el.classList.add('is-revealed');
+      } else if (!el.classList.contains('is-revealed')) {
+        revealObserver.observe(el);
+      }
+    });
+  }
+
+  function setupHeroParallax() {
+    var img = document.getElementById('hero-parallax-img');
+    if (!img) {
+      return;
+    }
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      return;
+    }
+
+    var ticking = false;
+    window.addEventListener(
+      'scroll',
+      function () {
+        if (ticking || state.route !== 'home') {
+          return;
+        }
+        ticking = true;
+        window.requestAnimationFrame(function () {
+          var scrollY = window.scrollY || window.pageYOffset || 0;
+          var shift = Math.min(Math.max(scrollY * 0.06, -12), 26);
+          img.style.transform = 'scale(1.05) translate3d(0, ' + shift.toFixed(1) + 'px, 0)';
+          ticking = false;
+        });
+      },
+      { passive: true }
+    );
+  }
+
+  /* ========================================================================
+     Experiences & Events: Lucky Draw, Ssam Builder & Event Quick-Reserve
+     ======================================================================== */
+
+  function applyNoteToReservation(noteToken, preferredTime) {
+    var noteInput = document.getElementById('res-note');
+    if (noteInput) {
+      var current = noteInput.value.trim();
+      if (current.indexOf(noteToken) === -1) {
+        noteInput.value = current ? current + '；' + noteToken : noteToken;
+      }
+      noteInput.classList.remove('is-highlighted');
+      void noteInput.offsetWidth;
+      noteInput.classList.add('is-highlighted');
+    }
+
+    if (preferredTime) {
+      var slotBtn = document.querySelector('#time-slot-grid .slot-btn[data-time="' + preferredTime + '"]');
+      if (slotBtn instanceof HTMLElement) {
+        slotBtn.click();
+      }
+    }
+
+    if (state.route === 'home') {
+      var reserveSec = document.getElementById('reserve-section');
+      if (reserveSec) {
+        reserveSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else {
+      navigateTo('reserve');
+    }
+  }
+
+  function renderLuckyCouponState(animateFlip) {
+    var card = document.getElementById('lucky-card');
+    var drawBtn = document.getElementById('draw-lucky-btn');
+    var applyBtn = document.getElementById('apply-lucky-btn');
+    var titleEl = document.getElementById('lucky-prize-title');
+    var descEl = document.getElementById('lucky-prize-desc');
+    var codeEl = document.getElementById('lucky-prize-code');
+    if (!card || !drawBtn || !applyBtn) {
+      return;
+    }
+
+    if (!state.luckyCoupon) {
+      card.classList.remove('is-flipped');
+      drawBtn.textContent = '抽取今日專屬禮遇';
+      applyBtn.hidden = true;
+      return;
+    }
+
+    if (titleEl) titleEl.textContent = state.luckyCoupon.title;
+    if (descEl) descEl.textContent = state.luckyCoupon.desc;
+    if (codeEl) codeEl.textContent = state.luckyCoupon.code;
+
+    if (animateFlip) {
+      card.classList.remove('is-flipped');
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          card.classList.add('is-flipped');
+        });
+      });
+    } else {
+      card.classList.add('is-flipped');
+    }
+
+    drawBtn.textContent = '再抽一次手氣';
+    applyBtn.hidden = false;
+  }
+
+  function setupLuckyDraw() {
+    var drawBtn = document.getElementById('draw-lucky-btn');
+    var applyBtn = document.getElementById('apply-lucky-btn');
+
+    if (drawBtn) {
+      drawBtn.addEventListener('click', function () {
+        var pool = LUCKY_PRIZES.filter(function (p) {
+          return !state.luckyCoupon || p.code !== state.luckyCoupon.code;
+        });
+        var pick = pool[Math.floor(Math.random() * pool.length)] || LUCKY_PRIZES[0];
+        state.luckyCoupon = pick;
+        saveJson(STORAGE_COUPON_KEY, pick);
+        renderLuckyCouponState(true);
+        showToast('已解鎖今日禮遇：' + pick.title, false);
+      });
+    }
+
+    if (applyBtn) {
+      applyBtn.addEventListener('click', function () {
+        if (!state.luckyCoupon) {
+          return;
+        }
+        var token = '【炭火禮遇券 ' + state.luckyCoupon.code + '｜' + state.luckyCoupon.title + '】';
+        applyNoteToReservation(token, null);
+        showToast('已將禮遇代碼帶入訂位備註欄', false);
+      });
+    }
+
+    renderLuckyCouponState(false);
+  }
+
+  function renderSsamResult() {
+    var key = state.ssam.leaf + '_' + state.ssam.meat + '_' + state.ssam.topping;
+    var data = SSAM_COMBINATIONS[key];
+    if (!data) {
+      return;
+    }
+
+    var tagEl = document.getElementById('ssam-combo-tag');
+    var titleEl = document.getElementById('ssam-combo-title');
+    var scoreEl = document.getElementById('ssam-score');
+    var descEl = document.getElementById('ssam-result-desc');
+
+    var comboText =
+      SSAM_LABELS.leaf[state.ssam.leaf] +
+      ' × ' +
+      SSAM_LABELS.meat[state.ssam.meat] +
+      ' × ' +
+      SSAM_LABELS.topping[state.ssam.topping];
+
+    if (tagEl) tagEl.textContent = data.tag;
+    if (titleEl) titleEl.textContent = comboText;
+    if (scoreEl) scoreEl.textContent = data.score;
+    if (descEl) descEl.textContent = data.desc;
+  }
+
+  function setupSsamBuilder() {
+    var buttons = document.querySelectorAll('[data-ssam-group]');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var group = btn.getAttribute('data-ssam-group');
+        var val = btn.getAttribute('data-value');
+        if (!group || !val) {
+          return;
+        }
+        state.ssam[group] = val;
+
+        document.querySelectorAll('[data-ssam-group="' + group + '"]').forEach(function (b) {
+          b.classList.toggle('is-active', b === btn);
+        });
+
+        renderSsamResult();
+      });
+    });
+
+    renderSsamResult();
+  }
+
+  function setupEventReservationLinks() {
+    var buttons = document.querySelectorAll('[data-event-reserve]');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var noteText = btn.getAttribute('data-event-reserve');
+        var preferredTime = btn.getAttribute('data-event-time');
+        if (noteText) {
+          applyNoteToReservation(noteText, preferredTime);
+          showToast('已帶入限定活動資訊至訂位表單', false);
+        }
+      });
+    });
   }
 
   /* ========================================================================
@@ -1043,14 +1708,21 @@
     setupRouting();
     setupMobileMenu();
     setupCraftConsole();
+    setupDonenessSimulator();
     setupMenuInteractions();
+    setupLuckyDraw();
+    setupSsamBuilder();
+    setupEventReservationLinks();
     setupTrayDrawer();
     setupReservationForm();
     setupGlobalKeys();
+    setupEmbersCanvas();
+    setupHeroParallax();
 
     renderCraftStage('ignite');
     renderMenuGrid();
     renderTray();
     renderSavedBooking();
+    refreshRevealVisibility();
   });
 })();
