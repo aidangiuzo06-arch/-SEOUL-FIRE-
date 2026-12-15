@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SEOUL FIRE 불맛｜首爾直火炭燒料理</title>
+    <meta
+      name="description"
+      content="以純正韓式備長炭直火工藝呈現「불맛」焦香靈魂的現代首爾炭燒料理與線上訂位單頁式網站。"
+    />
+    <meta property="og:title" content="SEOUL FIRE 불맛｜首爾直火炭燒料理" />
+    <meta
+      property="og:description"
+      content="以純正韓式備長炭直火工藝呈現「불맛」焦香靈魂的現代首爾炭燒料理與線上訂位單頁式網站。"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳至主要內容</a>
+
+    <!-- 嚴謹三區段頂部導覽列：品牌字標 / 單行導覽連結 / 單一主要行動按鈕 -->
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <a href="#/home" class="brand-wordmark" data-route="home">
+          SEOUL FIRE <span class="brand-hangul" lang="ko">불맛</span>
+        </a>
+
+        <nav class="main-nav" aria-label="主導覽選單">
+          <a href="#/home" class="nav-link is-active" data-route="home">總覽</a>
+          <a href="#/craft" class="nav-link" data-route="craft">火候哲學</a>
+          <a href="#/menu" class="nav-link" data-route="menu">直火菜單</a>
+          <a href="#/space" class="nav-link" data-route="space">空間席位</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="#/reserve" class="btn btn-primary header-cta" data-route="reserve">預約席位</a>
+          <button
+            type="button"
+            class="mobile-menu-toggle"
+            id="mobile-menu-toggle"
+            aria-label="開啟導覽選單"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+          >
+            <span class="menu-line"></span>
+            <span class="menu-line"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 手機版抽屜式導覽 -->
+      <div class="mobile-nav-drawer" id="mobile-nav-drawer" hidden>
+        <div class="container mobile-nav-inner">
+          <a href="#/home" class="mobile-nav-link" data-route="home">總覽</a>
+          <a href="#/craft" class="mobile-nav-link" data-route="craft">火候哲學</a>
+          <a href="#/menu" class="mobile-nav-link" data-route="menu">直火菜單</a>
+          <a href="#/space" class="mobile-nav-link" data-route="space">空間席位</a>
+          <a href="#/reserve" class="btn btn-primary mobile-nav-cta" data-route="reserve">預約席位</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="spa-main" tabindex="-1">
+      <!-- 視圖一：主視覺與火候工藝（在 #/home 與 #/craft 呈現） -->
+      <section class="spa-section hero-section" data-views="home">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow-text">首爾橡木白炭 · 專人桌邊直火代烤</p>
+            <h1 class="hero-title">
+              炭焰吻上肉脂的瞬間，喚醒正統首爾 <span class="accent-hangul" lang="ko">불맛</span>
+            </h1>
+            <p class="hero-lead">
+              在韓語中，「불맛」意指食材受高溫明火與炭煙瞬間炙烤後留下的焦香魂魄。我們嚴選 28 日熟成 1++ 韓牛與國產厚切豚肉，以 680°C 韓國青岡櫟白炭引燃純淨火舌，鎖住豐沛肉汁與煙燻尾韻。
+            </p>
+            <div class="hero-cta-row">
+              <a href="#/menu" class="btn btn-primary" data-route="menu">探索直火菜單</a>
+              <a href="#/craft" class="btn btn-ghost" data-route="craft">認識三段控火工藝</a>
+            </div>
+          </div>
+
+          <div class="hero-media">
+            <div class="image-frame ratio-16-9" data-fallback-title="SEOUL FIRE 불맛 炭火燒肉現場">
+              <img
+                src="./images/hero/seoul-fire-grill.jpg"
+                alt="首爾炭火燒肉桌邊現場，厚切韓牛與五花肉在白炭烤網上滋滋作響，銅質排煙罩下升起金色煙霧"
+                referrerpolicy="no-referrer"
+              />
+              <div class="image-scrim-subtle" aria-hidden="true"></div>
+            </div>
+            <p class="media-caption">
+              <span>玄武岩桌面嵌入式炭爐</span>
+              <span aria-hidden="true">·</span>
+              <span>獨立下吸與銅管排煙系統</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- 四欄全寬數據指標列（獨立置於雙欄 Hero 下方） -->
+        <div class="container">
+          <dl class="metrics-strip">
+            <div class="metric-cell">
+              <dt class="metric-label">白炭核心熾溫</dt>
+              <dd class="metric-value tabular-nums">680°C</dd>
+              <dd class="metric-note">韓國江原道青岡櫟木炭</dd>
+            </div>
+            <div class="metric-cell">
+              <dt class="metric-label">濕式低溫熟成</dt>
+              <dd class="metric-value tabular-nums">28 日</dd>
+              <dd class="metric-note">恆溫 1.5°C 軟化肌理</dd>
+            </div>
+            <div class="metric-cell">
+              <dt class="metric-label">梅納炙燒溫度</dt>
+              <dd class="metric-value tabular-nums">420°C</dd>
+              <dd class="metric-note">80 秒雙面焦糖化鎖汁</dd>
+            </div>
+            <div class="metric-cell">
+              <dt class="metric-label">每日現作御膳小菜</dt>
+              <dd class="metric-value tabular-nums">8 品</dd>
+              <dd class="metric-note">三年陳釀泡菜與紫蘇葉漬</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- 視圖二：火候哲學（在 #/home 與 #/craft 呈現） -->
+      <section class="spa-section craft-section" id="craft-section" data-views="home craft">
+        <div class="container">
+          <div class="section-header-row">
+            <div>
+              <p class="eyebrow-text">01. 火候工藝</p>
+              <h2 class="section-title">三段溫控與炭煙美學</h2>
+            </div>
+            <p class="section-aside">
+              真正的 불맛 不是燒焦，而是脂肪滴落紅炭激起的香氣微粒，在三秒內回附於肉表微焦脆殼的精準火候。
+            </p>
+          </div>
+
+          <div class="craft-console">
+            <div class="craft-stages" role="tablist" aria-label="火候三階段工藝">
+              <button
+                type="button"
+                class="craft-tab is-active"
+                role="tab"
+                aria-selected="true"
+                data-stage="ignite"
+              >
+                <span class="craft-tab-index tabular-nums">01</span>
+                <span class="craft-tab-body">
+                  <span class="craft-tab-title">高溫引炭 · 遠紅外線滲透</span>
+                  <span class="craft-tab-meta tabular-nums">680°C · 準備與升溫</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="craft-tab"
+                role="tab"
+                aria-selected="false"
+                data-stage="sear"
+              >
+                <span class="craft-tab-index tabular-nums">02</span>
+                <span class="craft-tab-body">
+                  <span class="craft-tab-title">直火梅納 · 喚醒炭煙靈魂</span>
+                  <span class="craft-tab-meta tabular-nums">420°C · 80 秒焦化封汁</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="craft-tab"
+                role="tab"
+                aria-selected="false"
+                data-stage="rest"
+              >
+                <span class="craft-tab-index tabular-nums">03</span>
+                <span class="craft-tab-body">
+                  <span class="craft-tab-title">餘燼靜置 · 肉汁回流平衡</span>
+                  <span class="craft-tab-meta tabular-nums">180°C · 邊緣低溫醒肉</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="craft-detail-panel" id="craft-detail-panel" role="tabpanel">
+              <div class="craft-telemetry-row">
+                <div class="craft-temp-readout">
+                  <span class="telemetry-caption">炭床核心溫度</span>
+                  <strong class="telemetry-number tabular-nums" id="craft-temp">680°C</strong>
+                </div>
+                <div class="craft-gauge-track" aria-hidden="true">
+                  <div class="craft-gauge-fill" id="craft-gauge-fill" style="width: 92%"></div>
+                </div>
+                <div class="craft-smoke-readout">
+                  <span class="telemetry-caption">煙燻層次</span>
+                  <strong class="telemetry-value" id="craft-smoke">清冽橡木果香 · 低煙純淨</strong>
+                </div>
+              </div>
+
+              <h3 class="craft-panel-heading" id="craft-heading">青岡櫟白炭點火：均勻穿透厚切肌理</h3>
+              <p class="craft-panel-desc" id="craft-desc">
+                使用江原道傳統窯燒青岡櫟白炭，無雜味且具極高遠紅外線輻射率。在開烤前先將特製鑄鐵網預熱至 260°C，確保肉品下網瞬間即能聽見清脆滋響，避免黏網與水分流失。
+              </p>
+
+              <dl class="craft-spec-grid" id="craft-specs">
+                <div class="craft-spec-item">
+                  <dt>烤網材質</dt>
+                  <dd>3mm 實心不鏽鋼 / 鑄鐵雙網替換</dd>
+                </div>
+                <div class="craft-spec-item">
+                  <dt>建議切厚</dt>
+                  <dd class="tabular-nums">2.2 cm – 2.8 cm 厚切</dd>
+                </div>
+                <div class="craft-spec-item">
+                  <dt>佐料搭配</dt>
+                  <dd>新安天日海鹽 · 炭烤蒜仁</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 視圖三：直火菜單與點餐清單（在 #/home 與 #/menu 呈現） -->
+      <section class="spa-section menu-section" id="menu-section" data-views="home menu">
+        <div class="container">
+          <div class="section-header-row">
+            <div>
+              <p class="eyebrow-text">02. 直火菜單</p>
+              <h2 class="section-title">主廚炭燒與首爾鍋物</h2>
+            </div>
+
+            <div class="menu-tray-trigger-wrap">
+              <button type="button" class="btn btn-secondary" id="open-tray-btn">
+                預選點餐清單（<span id="tray-count" class="tabular-nums">0</span>）
+              </button>
+            </div>
+          </div>
+
+          <!-- 分類切換與即時搜尋列 -->
+          <div class="menu-toolbar">
+            <div class="filter-group" role="group" aria-label="料理分類篩選">
+              <button type="button" class="filter-btn is-active" data-category="all">全部料理</button>
+              <button type="button" class="filter-btn" data-category="grill">炭火燒肉</button>
+              <button type="button" class="filter-btn" data-category="wok">直火熱炒</button>
+              <button type="button" class="filter-btn" data-category="stew">鍋物與小菜</button>
+            </div>
+
+            <div class="menu-search-controls">
+              <label class="sr-only" for="spice-select">辣度篩選</label>
+              <select id="spice-select" class="select-input">
+                <option value="all">全部辣度</option>
+                <option value="0">原味炭香</option>
+                <option value="1">微辣醬燒</option>
+                <option value="2">辛香勁辣</option>
+              </select>
+
+              <label class="sr-only" for="menu-search-input">搜尋菜色名稱或食材</label>
+              <input
+                id="menu-search-input"
+                type="search"
+                class="search-input"
+                placeholder="搜尋韓牛、泡菜、豬肉..."
+              />
+            </div>
+          </div>
+
+          <!-- 菜單網格（由 js/app.js 動態渲染） -->
+          <div class="menu-grid" id="menu-grid" aria-live="polite"></div>
+
+          <!-- 無符合條件時顯示空狀態 -->
+          <div class="empty-state" id="menu-empty-state" hidden>
+            <p class="empty-title">目前沒有符合條件的直火料理</p>
+            <p class="empty-desc">請嘗試更換分類、辣度條件，或清除搜尋關鍵字。</p>
+            <button type="button" class="btn btn-ghost" id="reset-menu-filters">重設篩選條件</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 視圖四：空間席位（在 #/home 與 #/space 呈現） -->
+      <section class="spa-section space-section" id="space-section" data-views="home space">
+        <div class="container">
+          <div class="section-header-row">
+            <div>
+              <p class="eyebrow-text">03. 空間美學</p>
+              <h2 class="section-title">炭木、玄武岩與銅質光影</h2>
+            </div>
+            <p class="section-aside">
+              取材自韓國傳統燒杉工法與南山夜色，在無油煙的靜謐建築語彙中，專注感受炭火溫度與器皿觸感。
+            </p>
+          </div>
+
+          <div class="space-split">
+            <div class="space-photo-col">
+              <div class="image-frame ratio-16-9 space-image-frame" data-fallback-title="SEOUL FIRE 空間席位">
+                <img
+                  src="./images/space/seoul-dining-room.jpg"
+                  alt="SEOUL FIRE 現代首爾炭火料理餐廳夜景空間，燒杉木牆與玄武岩長桌搭配垂降古銅色排煙罩"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
+            </div>
+
+            <div class="space-zones-col">
+              <article class="zone-item">
+                <div class="zone-meta">
+                  <span>吧檯炭火席</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="tabular-nums">1–2 位</span>
+                  <span aria-hidden="true">·</span>
+                  <span>主廚近距離代烤</span>
+                </div>
+                <h3 class="zone-title">觀火吧檯區</h3>
+                <p class="zone-desc">
+                  緊鄰主炭台與熟成肉品展示櫃，可即時欣賞白炭引火、火焰焦化與切肉分盤的節奏，適合獨酌或兩人約會。
+                </p>
+              </article>
+
+              <article class="zone-item">
+                <div class="zone-meta">
+                  <span>玄武岩主餐區</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="tabular-nums">2–6 位</span>
+                  <span aria-hidden="true">·</span>
+                  <span>獨立銅管抽風</span>
+                </div>
+                <h3 class="zone-title">南山景觀長桌</h3>
+                <p class="zone-desc">
+                  整塊濟州玄武岩鑿刻的寬敞餐桌，每席皆有專責烤手協助控火與分切，兼具聚餐熱度與不沾染煙氣的舒適體驗。
+                </p>
+              </article>
+
+              <article class="zone-item">
+                <div class="zone-meta">
+                  <span>獨立私廚包廂</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="tabular-nums">6–12 位</span>
+                  <span aria-hidden="true">·</span>
+                  <span>含專屬侍酒師配搭</span>
+                </div>
+                <h3 class="zone-title">燒杉私密宴席室</h3>
+                <p class="zone-desc">
+                  可完全隔音的燒杉格柵包廂，提供全套韓牛部位品鑑與精選傳統馬格利米酒、布根地紅酒搭配服務。
+                </p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 視圖五：線上訂位（在 #/home 與 #/reserve 呈現） -->
+      <section class="spa-section reserve-section" id="reserve-section" data-views="home reserve">
+        <div class="container reserve-grid">
+          <div class="reserve-info">
+            <p class="eyebrow-text">04. 線上訂位</p>
+            <h2 class="section-title">預留今夜的炭火一席</h2>
+            <p class="reserve-lead">
+              每日僅備限量 28 日熟成韓牛部位與手作小菜。預約完成後系統將立即產生訂位編號並保存於您的裝置紀錄中，隨時可查詢或調整。
+            </p>
+
+            <dl class="store-hours-list">
+              <div class="store-hours-row">
+                <dt>營業時間</dt>
+                <dd class="tabular-nums">週二至週日 17:30 – 23:30（最後點餐 22:15）</dd>
+              </div>
+              <div class="store-hours-row">
+                <dt>公休日</dt>
+                <dd>每週一固定養護炭爐與熟成室</dd>
+              </div>
+              <div class="store-hours-row">
+                <dt>餐廳據點</dt>
+                <dd>台北市大安區仁愛路四段 112 巷 24 號 1 樓</dd>
+              </div>
+              <div class="store-hours-row">
+                <dt>訂位專線</dt>
+                <dd class="tabular-nums">+886 2 2708 9420</dd>
+              </div>
+            </dl>
+
+            <!-- 最近一次成功訂位紀錄卡 -->
+            <div class="saved-booking-card" id="saved-booking-card" hidden>
+              <div class="saved-booking-header">
+                <span class="saved-booking-kicker">已確認訂位紀錄</span>
+                <button type="button" class="text-link-btn" id="cancel-saved-booking">取消此紀錄</button>
+              </div>
+              <div class="saved-booking-body" id="saved-booking-summary"></div>
+            </div>
+          </div>
+
+          <div class="reserve-form-card">
+            <form id="reservation-form" novalidate>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="res-date">用餐日期</label>
+                  <input type="date" id="res-date" name="date" required />
+                  <p class="field-error" id="err-date" aria-live="polite"></p>
+                </div>
+
+                <div class="form-field">
+                  <label>用餐人數</label>
+                  <div class="guest-stepper">
+                    <button type="button" class="stepper-btn" id="guest-minus" aria-label="減少人數">−</button>
+                    <span class="stepper-value tabular-nums" id="guest-count-display">2 位</span>
+                    <button type="button" class="stepper-btn" id="guest-plus" aria-label="增加人數">+</button>
+                  </div>
+                  <input type="hidden" id="res-guests" name="guests" value="2" />
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label>入席時段</label>
+                <div class="slot-grid" id="time-slot-grid" role="radiogroup" aria-label="選擇入席時段">
+                  <button type="button" class="slot-btn" data-time="17:30">17:30</button>
+                  <button type="button" class="slot-btn is-selected" data-time="18:30">18:30</button>
+                  <button type="button" class="slot-btn" data-time="19:30">19:30</button>
+                  <button type="button" class="slot-btn" data-time="20:30">20:30</button>
+                  <button type="button" class="slot-btn" data-time="21:30">21:30</button>
+                </div>
+                <input type="hidden" id="res-time" name="time" value="18:30" />
+              </div>
+
+              <div class="form-field">
+                <label for="res-zone">偏好席位區域</label>
+                <select id="res-zone" name="zone" class="select-input full-width">
+                  <option value="玄武岩主餐區（專人桌邊代烤）">玄武岩主餐區（專人桌邊代烤）</option>
+                  <option value="觀火吧檯區（近距離炭台欣賞）">觀火吧檯區（近距離炭台欣賞）</option>
+                  <option value="燒杉私密宴席室（建議 6 位以上）">燒杉私密宴席室（建議 6 位以上）</option>
+                </select>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="res-name">訂位貴賓姓名</label>
+                  <input type="text" id="res-name" name="name" placeholder="例：陳信宏" required />
+                  <p class="field-error" id="err-name" aria-live="polite"></p>
+                </div>
+
+                <div class="form-field">
+                  <label for="res-phone">聯絡電話</label>
+                  <input type="tel" id="res-phone" name="phone" placeholder="0912-345-678" required />
+                  <p class="field-error" id="err-phone" aria-live="polite"></p>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="res-note">飲食禁忌或紀念日備註（選填）</label>
+                <input type="text" id="res-note" name="note" placeholder="例：不吃牛、慶生聚餐、需要兒童座椅" />
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="res-include-tray" checked />
+                <span>同步附帶目前「預選點餐清單」供廚房預留食材（<span id="form-tray-count" class="tabular-nums">0</span> 項）</span>
+              </label>
+
+              <button type="submit" class="btn btn-primary btn-block">確認送出訂位</button>
+              <p class="form-feedback" id="reservation-feedback" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 頁尾：品牌標誌、快速索引、著作權 -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <p class="footer-wordmark">SEOUL FIRE <span lang="ko">불맛</span></p>
+          <p class="footer-tagline">首爾正統備長炭直火工藝 · 每日現切熟成韓牛與季節韓式小菜</p>
+        </div>
+
+        <nav class="footer-nav" aria-label="頁尾導覽">
+          <a href="#/home" data-route="home">總覽</a>
+          <a href="#/craft" data-route="craft">火候哲學</a>
+          <a href="#/menu" data-route="menu">直火菜單</a>
+          <a href="#/space" data-route="space">空間席位</a>
+          <a href="#/reserve" data-route="reserve">線上訂位</a>
+        </nav>
+
+        <p class="footer-copy tabular-nums">© 2026 SEOUL FIRE 불맛. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <!-- 菜色細節彈窗 -->
+    <div class="modal-backdrop" id="dish-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-dish-title">
+      <div class="modal-dialog">
+        <button type="button" class="modal-close" id="modal-close-btn" aria-label="關閉菜色詳情">✕</button>
+        <div class="modal-body" id="modal-dish-body"></div>
+      </div>
+    </div>
+
+    <!-- 預選點餐清單側邊抽屜 -->
+    <aside class="drawer-backdrop" id="tray-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="tray-drawer-title">
+      <div class="drawer-panel">
+        <div class="drawer-header">
+          <h2 id="tray-drawer-title">預選點餐清單</h2>
+          <button type="button" class="modal-close" id="tray-close-btn" aria-label="關閉清單">✕</button>
+        </div>
+        <div class="drawer-content" id="tray-items-container"></div>
+        <div class="drawer-footer">
+          <div class="drawer-total-row">
+            <span>預估餐點小計</span>
+            <strong class="tabular-nums" id="tray-subtotal">NT$ 0</strong>
+          </div>
+          <p class="drawer-note">此清單可於線上訂位時一併送出，現場依實際加點結帳。</p>
+          <div class="drawer-actions">
+            <button type="button" class="btn btn-ghost" id="clear-tray-btn">清空清單</button>
+            <a href="#/reserve" class="btn btn-primary" id="tray-to-reserve-btn" data-route="reserve">帶入清單去訂位</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 輕量提示條 -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script defer src="./js/app.js"></script>
+  </body>
+</html>

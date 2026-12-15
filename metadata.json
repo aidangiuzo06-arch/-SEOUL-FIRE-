@@ -1,0 +1,6 @@
+{
+  "name": "SEOUL FIRE 불맛｜首爾直火炭燒料理",
+  "description": "以純正韓式備長炭直火工藝呈現「불맛」焦香靈魂的現代首爾炭燒料理與線上訂位單頁式網站。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
