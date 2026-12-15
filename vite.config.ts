@@ -23,7 +23,7 @@ export default defineConfig(() => {
           if (!fs.existsSync(distDir)) {
             return;
           }
-          for (const dirName of ['css', 'js', 'images']) {
+          for (const dirName of ['css', 'js', 'images', 'videos']) {
             const srcDir = path.resolve(__dirname, dirName);
             const destDir = path.resolve(distDir, dirName);
             if (fs.existsSync(srcDir)) {

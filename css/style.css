@@ -758,6 +758,130 @@ button {
 }
 
 /* ==========================================================================
+   Immersive Charcoal Video Showcase (Obsidian & Champagne Gold)
+   ========================================================================== */
+
+.video-showcase-section {
+  background-color: var(--bg-canvas);
+}
+
+.cinema-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cinema-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cinema-status-text {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--accent-brass);
+  letter-spacing: 0.04em;
+}
+
+.cinema-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #09090b;
+  border: 1px solid rgba(226, 194, 117, 0.36);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
+}
+
+.cinema-frame::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(226, 194, 117, 0.14);
+  border-radius: calc(var(--radius-md) - 4px);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cinema-video,
+.cinema-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cinema-video[hidden],
+.cinema-canvas[hidden] {
+  display: none;
+}
+
+.cinema-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(9, 9, 11, 0.88) 0%,
+    rgba(9, 9, 11, 0.36) 36%,
+    rgba(9, 9, 11, 0.12) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cinema-overlay-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 28px;
+}
+
+.cinema-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cinema-caption-title {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cinema-caption-sub {
+  font-size: 0.8125rem;
+  color: var(--accent-brass);
+}
+
+.cinema-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cinema-ctrl-btn {
+  min-height: 38px;
+}
+
+/* ==========================================================================
    Craft Section (Three-Stage Charcoal Dial)
    ========================================================================== */
 
@@ -2527,6 +2651,16 @@ input.is-highlighted {
   .craft-telemetry-row {
     grid-template-columns: 1fr;
     gap: 10px;
+  }
+
+  .cinema-frame {
+    aspect-ratio: 4 / 3;
+  }
+
+  .cinema-overlay-bar {
+    padding: 16px;
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 

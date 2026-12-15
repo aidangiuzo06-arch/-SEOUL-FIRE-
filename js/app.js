@@ -450,7 +450,7 @@
     closeMobileMenu();
     refreshRevealVisibility();
 
-    if (state.route === 'home') {
+    if (state.route === 'home' || state.route === 'craft') {
       window.requestAnimationFrame(function () {
         window.dispatchEvent(new Event('resize'));
       });
@@ -1686,6 +1686,445 @@
   }
 
   /* ========================================================================
+     Video Showcase: MP4 Detection + Fallback Charcoal Canvas + Web Audio Sizzle
+     ======================================================================== */
+
+  function setupVideoShowcase() {
+    var videoEl = document.getElementById('bbq-showcase-video');
+    var canvas = document.getElementById('bbq-fallback-canvas');
+    var modeLabel = document.getElementById('cinema-mode-label');
+    var playBtn = document.getElementById('video-toggle-play');
+    var audioBtn = document.getElementById('video-toggle-audio');
+
+    if (!canvas || !playBtn || !audioBtn) {
+      return;
+    }
+
+    var ctx = canvas.getContext('2d');
+    var usingRealVideo = false;
+    var isPlaying = true;
+    var isAudioOn = false;
+
+    // Web Audio API sizzling synthesizer state
+    var audioCtx = null;
+    var masterGain = null;
+    var crackleTimer = null;
+
+    function createNoiseBuffer(context) {
+      var bufferSize = context.sampleRate * 2;
+      var buffer = context.createBuffer(1, bufferSize, context.sampleRate);
+      var data = buffer.getChannelData(0);
+      var b0 = 0;
+      var b1 = 0;
+      var b2 = 0;
+      for (var i = 0; i < bufferSize; i++) {
+        var white = Math.random() * 2 - 1;
+        b0 = 0.99765 * b0 + white * 0.099046;
+        b1 = 0.963 * b1 + white * 0.2965164;
+        b2 = 0.57 * b2 + white * 1.0526913;
+        data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.14;
+      }
+      return buffer;
+    }
+
+    function spawnCracklePop() {
+      if (!audioCtx || !masterGain || !isAudioOn || !isPlaying) {
+        return;
+      }
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createBufferSource();
+      var buffer = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.045), audioCtx.sampleRate);
+      var ch = buffer.getChannelData(0);
+      for (var i = 0; i < ch.length; i++) {
+        ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ch.length * 0.22));
+      }
+      osc.buffer = buffer;
+
+      var filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 2200 + Math.random() * 2600;
+      filter.Q.value = 1.6;
+
+      var popGain = audioCtx.createGain();
+      popGain.gain.setValueAtTime(0.08 + Math.random() * 0.14, now);
+      popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+      osc.connect(filter);
+      filter.connect(popGain);
+      popGain.connect(masterGain);
+      osc.start(now);
+    }
+
+    function startSizzleAudio() {
+      var AudioCtor = window.AudioContext || window['webkitAudioContext'];
+      if (!AudioCtor) {
+        showToast('您的瀏覽器不支援即時音效合成', false);
+        return;
+      }
+      if (!audioCtx) {
+        audioCtx = new AudioCtor();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.001;
+        masterGain.connect(audioCtx.destination);
+
+        var source = audioCtx.createBufferSource();
+        source.buffer = createNoiseBuffer(audioCtx);
+        source.loop = true;
+
+        var hp = audioCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 1450;
+
+        var bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 3400;
+        bp.Q.value = 0.7;
+
+        // Subtle organic LFO modulating fat-sizzle intensity
+        var lfo = audioCtx.createOscillator();
+        var lfoGain = audioCtx.createGain();
+        lfo.frequency.value = 0.45;
+        lfoGain.gain.value = 450;
+        lfo.connect(lfoGain);
+        lfoGain.connect(bp.frequency);
+
+        source.connect(hp);
+        hp.connect(bp);
+        bp.connect(masterGain);
+
+        source.start(0);
+        lfo.start(0);
+      }
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      masterGain.gain.setTargetAtTime(0.28, audioCtx.currentTime, 0.12);
+
+      if (!crackleTimer) {
+        crackleTimer = window.setInterval(function () {
+          if (Math.random() > 0.35) {
+            spawnCracklePop();
+          }
+        }, 140);
+      }
+    }
+
+    function stopSizzleAudio() {
+      if (audioCtx && masterGain) {
+        masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+      }
+      if (crackleTimer) {
+        window.clearInterval(crackleTimer);
+        crackleTimer = null;
+      }
+    }
+
+    function syncAudioState() {
+      if (usingRealVideo && videoEl) {
+        videoEl.muted = !isAudioOn;
+      }
+      if (isAudioOn && isPlaying) {
+        if (!usingRealVideo) {
+          startSizzleAudio();
+        } else {
+          // 實景影片若無音軌或作為環境襯底，維持乾淨控制
+          stopSizzleAudio();
+        }
+      } else {
+        stopSizzleAudio();
+      }
+
+      audioBtn.setAttribute('aria-pressed', String(isAudioOn));
+      audioBtn.textContent = isAudioOn ? '烤肉滋滋聲效：開啟' : '烤肉滋滋聲效：關閉';
+    }
+
+    function syncPlayState() {
+      if (usingRealVideo && videoEl) {
+        if (isPlaying) {
+          videoEl.play().catch(function () {
+            // 忽略瀏覽器播放限制
+          });
+        } else {
+          videoEl.pause();
+        }
+      }
+      playBtn.setAttribute('aria-pressed', String(!isPlaying));
+      playBtn.textContent = isPlaying ? '暫停畫面' : '播放畫面';
+      syncAudioState();
+    }
+
+    function activateRealVideo() {
+      usingRealVideo = true;
+      if (videoEl) {
+        videoEl.hidden = false;
+      }
+      canvas.hidden = true;
+      if (modeLabel) {
+        modeLabel.textContent = '實景影片播放中 · 4K 炭火紀錄';
+      }
+    }
+
+    function activateFallbackCanvas() {
+      usingRealVideo = false;
+      if (videoEl) {
+        videoEl.hidden = true;
+      }
+      canvas.hidden = false;
+      if (modeLabel) {
+        modeLabel.textContent = '炭火實況模擬影像 · 即時運算';
+      }
+    }
+
+    // 自動偵測本地 ./videos/bbq-showcase.mp4 是否存在且可播放
+    activateFallbackCanvas();
+    if (videoEl) {
+      videoEl.addEventListener('loadeddata', function () {
+        if (videoEl.videoWidth > 0) {
+          activateRealVideo();
+        }
+      });
+      videoEl.addEventListener('error', activateFallbackCanvas);
+
+      fetch('./videos/bbq-showcase.mp4', { method: 'HEAD' })
+        .then(function (res) {
+          var ct = (res.headers.get('content-type') || '').toLowerCase();
+          if (res.ok && ct.indexOf('video') !== -1) {
+            videoEl.load();
+          } else {
+            activateFallbackCanvas();
+          }
+        })
+        .catch(function () {
+          activateFallbackCanvas();
+        });
+    }
+
+    playBtn.addEventListener('click', function () {
+      isPlaying = !isPlaying;
+      syncPlayState();
+    });
+
+    audioBtn.addEventListener('click', function () {
+      isAudioOn = !isAudioOn;
+      syncAudioState();
+      showToast(isAudioOn ? '已開啟炭火烤肉滋滋聲效' : '已關閉炭火音效', false);
+    });
+
+    // High-Craft Charcoal Grill Fallback Canvas Simulation
+    if (!ctx) {
+      return;
+    }
+
+    var cw = 960;
+    var ch = 540;
+    var embers = [];
+    var smokes = [];
+    var flashes = [];
+    var timeTick = 0;
+
+    function initSimulationEntities() {
+      embers = [];
+      smokes = [];
+      for (var i = 0; i < 48; i++) {
+        embers.push({
+          x: Math.random() * cw,
+          y: ch * 0.55 + Math.random() * ch * 0.45,
+          r: 1.2 + Math.random() * 2.8,
+          vy: 0.45 + Math.random() * 1.1,
+          sway: 0.4 + Math.random() * 0.9,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.35 + Math.random() * 0.65,
+          gold: Math.random() > 0.42
+        });
+      }
+      for (var j = 0; j < 18; j++) {
+        smokes.push({
+          x: cw * 0.15 + Math.random() * cw * 0.7,
+          y: ch * 0.4 + Math.random() * ch * 0.5,
+          r: 48 + Math.random() * 90,
+          vy: 0.25 + Math.random() * 0.35,
+          vx: (Math.random() - 0.5) * 0.28,
+          alpha: 0.025 + Math.random() * 0.045
+        });
+      }
+    }
+
+    function resizeShowcaseCanvas() {
+      var parent = canvas.parentElement;
+      if (!parent) {
+        return;
+      }
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = parent.clientWidth || 960;
+      ch = parent.clientHeight || 540;
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawCharcoalFrame() {
+      ctx.clearRect(0, 0, cw, ch);
+
+      // 1. Deep obsidian studio backdrop
+      var bgGrad = ctx.createLinearGradient(0, 0, 0, ch);
+      bgGrad.addColorStop(0, '#09090b');
+      bgGrad.addColorStop(0.55, '#120d0c');
+      bgGrad.addColorStop(1, '#1d0d08');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // 2. Pulsing oak binchotan charcoal ember bed
+      var pulse = 0.82 + Math.sin(timeTick * 0.03) * 0.18;
+      var coalBed = ctx.createRadialGradient(cw * 0.5, ch * 0.88, ch * 0.05, cw * 0.5, ch * 0.88, cw * 0.58);
+      coalBed.addColorStop(0, 'rgba(255, 136, 64, ' + (0.58 * pulse).toFixed(3) + ')');
+      coalBed.addColorStop(0.38, 'rgba(217, 72, 43, ' + (0.42 * pulse).toFixed(3) + ')');
+      coalBed.addColorStop(0.72, 'rgba(130, 32, 16, 0.18)');
+      coalBed.addColorStop(1, 'rgba(9, 9, 11, 0)');
+      ctx.fillStyle = coalBed;
+      ctx.fillRect(0, ch * 0.35, cw, ch * 0.65);
+
+      // Individual glowing charcoal blocks
+      for (var c = 0; c < 9; c++) {
+        var cx = cw * (0.14 + c * 0.09) + Math.sin(c * 2.1) * 14;
+        var cy = ch * 0.86 + Math.cos(c * 1.7) * 12;
+        var cPulse = 0.65 + Math.sin(timeTick * 0.04 + c) * 0.3;
+        var cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, 54);
+        cg.addColorStop(0, 'rgba(255, 196, 118, ' + (0.52 * cPulse).toFixed(3) + ')');
+        cg.addColorStop(0.45, 'rgba(217, 72, 43, ' + (0.36 * cPulse).toFixed(3) + ')');
+        cg.addColorStop(1, 'rgba(20, 10, 8, 0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 54, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Cast-iron grill grate bars with warm amber rim reflection
+      var grateY = ch * 0.68;
+      ctx.strokeStyle = 'rgba(226, 194, 117, 0.16)';
+      ctx.lineWidth = 2;
+      for (var g = -4; g <= 10; g++) {
+        var xStart = cw * (g * 0.11);
+        var xEnd = xStart + cw * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(xStart, ch * 0.96);
+        ctx.lineTo(xEnd, grateY);
+        ctx.stroke();
+      }
+
+      // Horizontal sear rack highlight
+      ctx.strokeStyle = 'rgba(255, 160, 96, 0.18)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cw * 0.08, grateY);
+      ctx.lineTo(cw * 0.92, grateY);
+      ctx.stroke();
+
+      // 4. Aged Wagyu cut silhouette resting on the sear grate
+      ctx.save();
+      ctx.translate(cw * 0.5, grateY - 8);
+      var meatGrad = ctx.createLinearGradient(-150, -34, 150, 24);
+      meatGrad.addColorStop(0, '#2a1612');
+      meatGrad.addColorStop(0.5, '#46221b');
+      meatGrad.addColorStop(1, '#261410');
+      ctx.fillStyle = meatGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, Math.min(cw * 0.18, 170), Math.min(ch * 0.09, 44), -0.05, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(226, 194, 117, 0.34)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+
+      // Occasional fat-drip flare flash on hot charcoal
+      if (isPlaying && Math.random() > 0.955) {
+        flashes.push({
+          x: cw * (0.34 + Math.random() * 0.32),
+          y: ch * (0.76 + Math.random() * 0.1),
+          life: 1
+        });
+      }
+      for (var f = flashes.length - 1; f >= 0; f--) {
+        var fl = flashes[f];
+        var fg = ctx.createRadialGradient(fl.x, fl.y, 2, fl.x, fl.y, 46);
+        fg.addColorStop(0, 'rgba(255, 224, 160, ' + (0.7 * fl.life).toFixed(3) + ')');
+        fg.addColorStop(0.5, 'rgba(234, 90, 61, ' + (0.35 * fl.life).toFixed(3) + ')');
+        fg.addColorStop(1, 'rgba(217, 72, 43, 0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(fl.x, fl.y, 46, 0, Math.PI * 2);
+        ctx.fill();
+        if (isPlaying) {
+          fl.life -= 0.06;
+          if (fl.life <= 0) {
+            flashes.splice(f, 1);
+          }
+        }
+      }
+
+      // 5. Drifting rising smoke wisps
+      for (var s = 0; s < smokes.length; s++) {
+        var sm = smokes[s];
+        if (isPlaying) {
+          sm.y -= sm.vy;
+          sm.x += sm.vx + Math.sin(timeTick * 0.015 + s) * 0.2;
+          if (sm.y < -sm.r) {
+            sm.y = ch * 0.85;
+            sm.x = cw * 0.2 + Math.random() * cw * 0.6;
+          }
+        }
+        var sg = ctx.createRadialGradient(sm.x, sm.y, 4, sm.x, sm.y, sm.r);
+        sg.addColorStop(0, 'rgba(244, 239, 234, ' + sm.alpha.toFixed(3) + ')');
+        sg.addColorStop(0.55, 'rgba(226, 194, 117, ' + (sm.alpha * 0.45).toFixed(3) + ')');
+        sg.addColorStop(1, 'rgba(9, 9, 11, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 6. Floating hot ember sparks
+      for (var k = 0; k < embers.length; k++) {
+        var em = embers[k];
+        if (isPlaying) {
+          em.y -= em.vy;
+          em.phase += 0.025;
+          em.x += Math.sin(em.phase) * em.sway;
+          if (em.y < -12) {
+            em.y = ch * 0.92 + Math.random() * 24;
+            em.x = cw * 0.15 + Math.random() * cw * 0.7;
+          }
+        }
+        var fadeTop = Math.min(1, em.y / (ch * 0.28));
+        var rgb = em.gold ? '226, 194, 117' : '234, 90, 61';
+        ctx.beginPath();
+        ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(' + rgb + ', ' + (em.alpha * fadeTop).toFixed(3) + ')';
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = 'rgba(' + rgb + ', 0.8)';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    function renderLoop() {
+      var visible = state.route === 'home' || state.route === 'craft';
+      if (!usingRealVideo && visible) {
+        if (isPlaying) {
+          timeTick += 1;
+        }
+        drawCharcoalFrame();
+      }
+      window.requestAnimationFrame(renderLoop);
+    }
+
+    initSimulationEntities();
+    resizeShowcaseCanvas();
+    window.addEventListener('resize', resizeShowcaseCanvas);
+    window.requestAnimationFrame(renderLoop);
+  }
+
+  /* ========================================================================
      Global Keyboard Support (Escape closes modal/drawer)
      ======================================================================== */
 
@@ -1717,6 +2156,7 @@
     setupReservationForm();
     setupGlobalKeys();
     setupEmbersCanvas();
+    setupVideoShowcase();
     setupHeroParallax();
 
     renderCraftStage('ignite');

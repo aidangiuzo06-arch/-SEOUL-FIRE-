@@ -181,6 +181,58 @@
         </div>
       </section>
 
+      <!-- 視圖一之二：沉浸式炭火燒肉影片展示區（支援本地 ./videos/bbq-showcase.mp4 與無縫炭火動態備援） -->
+      <section class="spa-section video-showcase-section" id="video-showcase-section" data-views="home craft">
+        <div class="container">
+          <div class="cinema-header" data-reveal>
+            <div>
+              <p class="eyebrow-text">炭火實錄影像</p>
+              <h2 class="cinema-title">職人炭火實錄 • 14日熟成和牛炙烤瞬間</h2>
+            </div>
+            <p class="cinema-status-text" id="cinema-mode-label">炭火實況模擬影像 · 即時運算</p>
+          </div>
+
+          <div class="cinema-frame" id="cinema-frame" data-reveal>
+            <video
+              id="bbq-showcase-video"
+              class="cinema-video"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              hidden
+            >
+              <source src="./videos/bbq-showcase.mp4" type="video/mp4" />
+            </video>
+
+            <canvas
+              id="bbq-fallback-canvas"
+              class="cinema-canvas"
+              aria-label="即時炭火炙烤動態模擬畫面，紅光白炭與上升煙霧"
+            ></canvas>
+
+            <div class="cinema-scrim" aria-hidden="true"></div>
+
+            <div class="cinema-overlay-bar">
+              <div class="cinema-caption">
+                <span class="cinema-caption-title">SEOUL FIRE 불맛 · 青岡櫟白炭直火實錄</span>
+                <span class="cinema-caption-sub tabular-nums">680°C 白炭輻射熱 · 雙面梅納焦糖化</span>
+              </div>
+
+              <div class="cinema-controls">
+                <button type="button" class="btn btn-ghost btn-sm cinema-ctrl-btn" id="video-toggle-play" aria-pressed="false">
+                  暫停畫面
+                </button>
+                <button type="button" class="btn btn-gold btn-sm cinema-ctrl-btn" id="video-toggle-audio" aria-pressed="false">
+                  烤肉滋滋聲效：關閉
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- 視圖二：火候哲學與熟度模擬器（在 #/home 與 #/craft 呈現） -->
       <section class="spa-section craft-section" id="craft-section" data-views="home craft">
         <div class="craft-ambient-glow" aria-hidden="true"></div>
